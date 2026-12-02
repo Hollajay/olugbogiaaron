@@ -1,0 +1,56 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isString(value, min, max) {
+      return value is string && value.size() >= min && value.size() <= max;
+    }
+
+    // ── Wishes ────────────────────────────────────────────────────────────
+    // Anyone can read. Any signed-in guest (anonymous is fine) can post a
+    // well-formed wish. Nobody can edit or delete from the client; the couple
+    // can moderate from the Firebase console.
+    match /wishes/{wishId} {
+      allow read: if true;
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name', 'message', 'relation', 'ownerId', 'createdAt'])
+        && request.resource.data.keys().hasAll(['name', 'message', 'ownerId', 'createdAt'])
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && isString(request.resource.data.name, 1, 60)
+        && isString(request.resource.data.message, 2, 500)
+        && (!('relation' in request.resource.data) || isString(request.resource.data.relation, 1, 30));
+
+      allow update, delete: if false;
+    }
+
+    // ── Guest photos ──────────────────────────────────────────────────────
+    // The uploader (identified by their anonymous uid) is the only one who can
+    // delete a photo they added.
+    match /photos/{photoId} {
+      allow read: if true;
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['url', 'path', 'width', 'height', 'blurDataUrl', 'ownerId', 'createdAt'])
+        && request.resource.data.keys().hasAll(['url', 'path', 'width', 'height', 'blurDataUrl', 'ownerId', 'createdAt'])
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && isString(request.resource.data.url, 1, 2048)
+        && request.resource.data.url.matches('https://firebasestorage[.]googleapis[.]com/.*')
+        && isString(request.resource.data.path, 1, 300)
+        && request.resource.data.path.matches('gallery/' + request.auth.uid + '/[^/]+')
+        && request.resource.data.width is int && request.resource.data.width > 0 && request.resource.data.width <= 4096
+        && request.resource.data.height is int && request.resource.data.height > 0 && request.resource.data.height <= 4096
+        && isString(request.resource.data.blurDataUrl, 0, 4000);
+
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+      allow update: if false;
+    }
+  }
+}

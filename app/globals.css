@@ -1,0 +1,237 @@
+@import "tailwindcss";
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Palette drawn from the traditional ceremony: wine-chocolate lace, coral
+   beads, rose-gold sequins, gold, and champagne/ivory lace.
+   ─────────────────────────────────────────────────────────────────────────── */
+@theme {
+  --color-wine-50: #f8edea;
+  --color-wine-100: #efd9d3;
+  --color-wine-200: #ddb3a8;
+  --color-wine-300: #c38677;
+  --color-wine-400: #a15d4d;
+  --color-wine-500: #83402f;
+  --color-wine-600: #6b3124;
+  --color-wine-700: #57261c;
+  --color-wine-800: #461e17;
+  --color-wine-900: #361612;
+  --color-wine-950: #220d0a;
+
+  --color-coral-300: #f2a98a;
+  --color-coral-400: #ea8762;
+  --color-coral-500: #dd6a42;
+  --color-coral-600: #c2532e;
+  --color-coral-700: #9c4024;
+
+  --color-rosegold-200: #ebcdb6;
+  --color-rosegold-300: #ddb08f;
+  --color-rosegold-400: #c99271;
+  --color-rosegold-500: #b07955;
+
+  --color-gold-100: #f7ebcd;
+  --color-gold-200: #eed9a6;
+  --color-gold-300: #e2c27f;
+  --color-gold-400: #d1a85e;
+  --color-gold-500: #b98d45;
+  --color-gold-600: #96702f;
+  --color-gold-700: #735422;
+
+  --color-ivory-50: #fdfaf5;
+  --color-ivory-100: #f8f1e7;
+  --color-ivory-200: #f1e5d5;
+  --color-ivory-300: #e7d5bf;
+  --color-ivory-400: #d8bfa2;
+
+  --color-ink: #2b1714;
+
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-book: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --animate-marquee: marquee var(--marquee-duration, 60s) linear infinite;
+  --animate-marquee-reverse: marquee var(--marquee-duration, 60s) linear infinite reverse;
+  --animate-spin-slow: spin-slow 28s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  --animate-scroll-cue: scroll-cue 2.2s var(--ease-luxe) infinite;
+
+  @keyframes marquee {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+  @keyframes spin-slow {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(0, -10px, 0); }
+  }
+  @keyframes shimmer {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+  }
+  @keyframes scroll-cue {
+    0% { transform: translateY(-100%); opacity: 0; }
+    30% { opacity: 1; }
+    100% { transform: translateY(220%); opacity: 0; }
+  }
+}
+
+@theme inline {
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-caps: var(--font-cinzel), "Cinzel", Georgia, serif;
+  --font-script: var(--font-pinyon), "Pinyon Script", cursive;
+}
+
+/* ─── Textures ──────────────────────────────────────────────────────────── */
+
+/* Rose-gold sequin dots, echoing the beaded lace of the traditional outfits. */
+@utility texture-sequin {
+  background-image:
+    radial-gradient(circle, rgb(221 176 143 / 0.3) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgb(226 194 127 / 0.18) 0 0.8px, transparent 1.4px);
+  background-size: 18px 18px, 18px 18px;
+  background-position: 0 0, 9px 9px;
+}
+
+/* Fine lace motif for champagne backgrounds. */
+@utility texture-lace {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23b07955' stroke-opacity='.14' stroke-width='.8'%3E%3Ccircle cx='36' cy='36' r='11'/%3E%3Ccircle cx='36' cy='36' r='3.5'/%3E%3Cpath d='M36 25c4-6 4-13 0-19M36 47c4 6 4 13 0 19M25 36c-6-4-13-4-19 0M47 36c6-4 13-4 19 0'/%3E%3Ccircle cx='0' cy='0' r='7'/%3E%3Ccircle cx='72' cy='0' r='7'/%3E%3Ccircle cx='0' cy='72' r='7'/%3E%3Ccircle cx='72' cy='72' r='7'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 72px 72px;
+}
+
+/* Paper grain, applied as an overlay pseudo-element. */
+@utility texture-grain {
+  position: relative;
+  isolation: isolate;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.5;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .2 0 0 0 0 .14 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+@utility text-foil {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-gold-600) 0%,
+    var(--color-gold-300) 28%,
+    var(--color-gold-100) 46%,
+    var(--color-gold-400) 64%,
+    var(--color-gold-600) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility mask-fade-x {
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+@utility cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1000px;
+}
+
+@utility preserve-3d {
+  transform-style: preserve-3d;
+}
+
+@utility backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* ─── Base ──────────────────────────────────────────────────────────────── */
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+    background: var(--color-ivory-100);
+  }
+
+  body {
+    background: var(--color-ivory-100);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-coral-300);
+    color: var(--color-wine-950);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-coral-500);
+    outline-offset: 3px;
+  }
+
+  section[id] {
+    scroll-margin-top: 4.5rem;
+  }
+}
+
+/* ─── Intro choreography (driven by <html data-intro>) ──────────────────────
+   playing → intro overlay is open; page is locked and hero content waits.
+   done    → intro just finished; hero content animates in.
+   skip    → intro was already seen this session; overlay never shows.
+   (no attribute: JavaScript is off, so everything is simply visible.)       */
+
+html[data-intro="playing"] {
+  overflow: hidden;
+}
+
+html[data-intro="skip"] #intro {
+  display: none;
+}
+
+html[data-intro="playing"] .hero-rise {
+  opacity: 0;
+}
+
+html:is([data-intro="done"], [data-intro="skip"]) .hero-rise {
+  animation: hero-rise 1.1s var(--ease-luxe) both;
+  animation-delay: var(--d, 0ms);
+}
+
+html[data-intro="playing"] .hero-zoom {
+  transform: scale(1.18);
+}
+
+html:is([data-intro="done"], [data-intro="skip"]) .hero-zoom {
+  animation: hero-zoom 2.8s var(--ease-luxe) both;
+}
+
+html[data-intro="playing"] .site-nav {
+  opacity: 0;
+  transform: translateY(-16px);
+  pointer-events: none;
+}
+
+@keyframes hero-rise {
+  from { opacity: 0; transform: translate3d(0, 28px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes hero-zoom {
+  from { transform: scale(1.18); }
+  to { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
