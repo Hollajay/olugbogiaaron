@@ -56,8 +56,9 @@ upload button and wishes wall show a friendly "coming soon" state until you conn
    `c_limit,f_auto,q_auto,w_1200`, and `c_limit,f_auto,q_auto,w_2048`.
 3. Set `CRON_SECRET` to a random value such as the output of `openssl rand -hex 32`.
    Schedule an HTTPS GET to `/api/gallery/cleanup` with the header
-   `Authorization: Bearer <CRON_SECRET>`. On Vercel Hobby, add the following to your
-   `vercel.json` for a daily run. Vercel supplies the authorization header automatically.
+   `Authorization: Bearer <CRON_SECRET>`. On Vercel Hobby, add the `crons` property
+   below alongside the existing settings in `vercel.json` for a daily run. Vercel
+   supplies the authorization header automatically.
 
    ```json
    {
@@ -193,6 +194,12 @@ npx tsc --noEmit # standalone type check
 Use a Node.js Next.js host, such as Vercel. Set the variables in `.env.example` in the host's
 environment and set `NEXT_PUBLIC_SITE_URL` to your deployed URL for share previews. Pick Node 24
 for Firebase 13 and schedule the cleanup job before opening the gallery to guests.
+
+On Vercel, `vercel.json` sets `NODE_OPTIONS=--experimental-require-module` for the
+Node functions. Firebase Admin Auth loads the ESM package `jose` through
+`jwks-rsa`'s CommonJS `require()`, which Vercel disables for ES modules by default.
+If you manage `NODE_OPTIONS` in the Vercel dashboard, keep this flag in its value
+and redeploy after changing it.
 
 ---
 
