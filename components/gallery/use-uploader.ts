@@ -24,7 +24,9 @@ function messageFor(error: unknown) {
   if (code.includes("unauthorized") || code.includes("permission")) {
     return "Upload was blocked. Please try again later.";
   }
-  if (code.includes("quota")) return "Gallery storage is full right now.";
+  if (code === "upload-rate-limit") return "The upload limit was reached. Please try again later.";
+  if (code === "invalid-image") return "This photo could not be read. Try a different JPEG or WebP.";
+  if (code === "image-too-large") return "That photo is too large after compression. Try a smaller one.";
   if (code.includes("network") || code.includes("retry-limit")) {
     return "Network issue — check your connection and retry.";
   }

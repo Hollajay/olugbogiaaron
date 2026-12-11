@@ -1,13 +1,7 @@
-export interface CompressedImage {
-  blob: Blob;
-  width: number;
-  height: number;
-  /** ~20px wide JPEG data URL used as the blur-up placeholder. */
-  blurDataUrl: string;
-}
-
 const MAX_EDGE = 2048;
 const QUALITY = 0.82;
+// Leave room below the default request body limit on Vercel.
+const MAX_REQUEST_BYTES = 4 * 1024 * 1024;
 const MAX_INPUT_BYTES = 30 * 1024 * 1024;
 
 export class ImageProcessingError extends Error {
@@ -46,7 +40,7 @@ function toBlob(canvas: HTMLCanvasElement, type: string, quality: number) {
   return new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
 }
 
-export async function compressImage(file: File): Promise<CompressedImage> {
+export async function compressImage(file: File): Promise<Blob> {
   if (!file.type.startsWith("image/")) {
     throw new ImageProcessingError("Only image files can be added to the gallery.");
   }
@@ -74,15 +68,12 @@ export async function compressImage(file: File): Promise<CompressedImage> {
   if (!blob || blob.type !== "image/webp") {
     blob = await toBlob(canvas, "image/jpeg", QUALITY);
   }
-  if (!blob) throw new ImageProcessingError("Your browser couldn't compress this image.");
-
-  const tiny = document.createElement("canvas");
-  tiny.width = 20;
-  tiny.height = Math.max(1, Math.round((20 * height) / width));
-  tiny.getContext("2d")?.drawImage(canvas, 0, 0, tiny.width, tiny.height);
-  const blurDataUrl = tiny.toDataURL("image/jpeg", 0.6);
-
   if ("close" in source) source.close();
-
-  return { blob, width, height, blurDataUrl };
+  if (blob && blob.size > MAX_REQUEST_BYTES) {
+    blob = await toBlob(canvas, blob.type, 0.65);
+  }
+  if (!blob || blob.size > MAX_REQUEST_BYTES) {
+    throw new ImageProcessingError("That photo is too large after compression. Try a smaller one.");
+  }
+  return blob;
 }

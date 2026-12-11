@@ -16,8 +16,7 @@ export interface NewWish {
 export interface GuestPhoto {
   id: string;
   url: string;
-  /** Storage object path, used for deletion. */
-  path: string;
+  publicId: string | null;
   width: number;
   height: number;
   blurDataUrl: string;

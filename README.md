@@ -5,7 +5,7 @@ Guests open a wine-and-coral invitation book, step into the celebration, browse 
 album, add their own photos and leave wishes that drift across a live wall.
 
 Built with **Next.js 16** (App Router, Cache Components), **React 19**, **Tailwind CSS 4**,
-**Motion** and **Firebase** (Auth, Firestore, Storage).
+**Motion**, **Firebase** (Anonymous Auth and Firestore), and **Cloudinary**.
 
 ---
 
@@ -13,42 +13,101 @@ Built with **Next.js 16** (App Router, Cache Components), **React 19**, **Tailwi
 
 ```bash
 npm install
-cp .env.example .env.local   # then fill in your Firebase web config
+cp -n .env.example .env.local # then fill in the Firebase and Cloudinary settings
 npm run dev                  # http://localhost:3000
 ```
 
 The site runs without Firebase too: the album, story and countdown all work, and the
 upload button and wishes wall show a friendly "coming soon" state until you connect it.
 
-## Firebase setup (one time, ~10 minutes)
+## Firebase setup
 
-1. **Create a project** at <https://console.firebase.google.com> and add a **Web app**.
-   Copy its config values into `.env.local` (see `.env.example`).
-2. **Authentication → Sign-in method → enable _Anonymous_.**
-   Every guest silently gets an anonymous account on their device. That is how the site
-   knows which photos a guest uploaded, so only they can delete them.
-3. **Firestore Database → Create database** (production mode, any region).
-4. **Storage → Get started.**
-   Since late 2024, new default Storage buckets require the **Blaze (pay-as-you-go)** plan.
-   Usage for a site like this normally stays inside the free allowance, but set a
-   **budget alert** in Google Cloud Billing for peace of mind.
-5. **Deploy the security rules** in this repo:
+1. Create a project on the **Spark** plan in the [Firebase console](https://console.firebase.google.com/).
+   Add a Web app and copy its public config into the `NEXT_PUBLIC_FIREBASE_*` variables.
+2. In **Authentication → Sign-in method**, enable **Anonymous**. Guests keep their anonymous
+   account in the browser. That account lets them remove photos they uploaded.
+3. Create the default **Firestore Database** in production mode. Deploy the rules from this repo
+   before opening the gallery to guests:
 
    ```bash
-   npm i -g firebase-tools
-   firebase login
-   firebase use --add            # pick your project
-   firebase deploy --only firestore:rules,storage
+   npx firebase-tools login
+   npx firebase-tools deploy --only firestore:rules --project YOUR_PROJECT_ID
    ```
 
-   - `firestore.rules`: anyone can read; signed-in guests can create well-formed wishes and
-     photo records; only a photo's uploader can delete it; nobody can edit.
-   - `storage.rules`: guests can only write WebP/JPEG images under 10 MB into their own folder
-     (`gallery/{uid}/…`) and only delete their own files.
+   Wishes keep the existing public reads and validated anonymous submissions. Photos are publicly
+   readable, with writes reserved for the server. The operation queue and rate limits are private.
+4. In Google Cloud Console **IAM & Admin → Service Accounts**, create a dedicated gallery service
+   account in the same project. Grant **Cloud Datastore User** (`roles/datastore.user`) for Firestore
+   and **Firebase Authentication Viewer** (`roles/firebaseauth.viewer`) for revoked-token and
+   disabled-account checks. Create a JSON key and set `FIREBASE_ADMIN_CLIENT_EMAIL` and
+   `FIREBASE_ADMIN_PRIVATE_KEY` from its `client_email` and `private_key`. Keep the JSON key and
+   both settings out of source control. The app supports real newlines and escaped `\n` in the key.
 
-> **Moderation:** to remove an unwanted wish or photo, delete it from the Firebase console
-> (Firestore → `wishes` / `photos`). For extra protection against bots, consider enabling
-> **App Check** with reCAPTCHA Enterprise.
+## Cloudinary setup
+
+1. Create a [Cloudinary Free](https://cloudinary.com/pricing) account. In your product environment,
+   open **Settings → API Keys** and set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and
+   `CLOUDINARY_API_SECRET` in the Next.js server environment. Keep these settings out of browser
+   bundles. You do not need an upload preset. Disable unused unsigned upload presets.
+2. Use public image delivery on `res.cloudinary.com`. Gallery images use public IDs under
+   `anniversary-gallery/`, with CDN format and quality optimization at widths 480, 768, 1200,
+   and 2048. If you enable Strict Transformations, authorize each of
+   `c_limit,f_auto,q_auto,w_480`, `c_limit,f_auto,q_auto,w_768`,
+   `c_limit,f_auto,q_auto,w_1200`, and `c_limit,f_auto,q_auto,w_2048`.
+3. Set `CRON_SECRET` to a random value such as the output of `openssl rand -hex 32`.
+   Schedule an HTTPS GET to `/api/gallery/cleanup` with the header
+   `Authorization: Bearer <CRON_SECRET>`. On Vercel Hobby, add the following to your
+   `vercel.json` for a daily run. Vercel supplies the authorization header automatically.
+
+   ```json
+   {
+     "crons": [{ "path": "/api/gallery/cleanup", "schedule": "0 3 * * *" }]
+   }
+   ```
+
+   The endpoint processes up to 20 due operations per call. A failed or interrupted upload is
+   eligible for cleanup after one hour. A failed delete keeps its record and can be retried by
+   the uploader or the cleanup job. Monitor the job for HTTP 503 responses and rerun it if there
+   is a backlog:
+
+   ```bash
+   curl --fail-with-body -H "Authorization: Bearer ${CRON_SECRET}" \
+     https://YOUR_SITE/api/gallery/cleanup
+   ```
+
+4. In a browser, upload a JPEG and a WebP. Check the Cloudinary Media Library and Firestore
+   `photos` for `secureUrl`, `publicId`, and `ownerId`. In a separate browser profile, verify
+   the photos appear without a delete button. Delete from the original profile and verify
+   that both the asset and the Firestore record are removed.
+
+The server verifies the Firebase token for guest uploads and deletions. It limits upload
+attempts to 12 per anonymous account per hour and 120 across the gallery per 24-hour
+window. The server decodes and re-encodes JPEG and WebP files under 10 MiB, then uploads them
+with a signature generated on the server. The browser compresses before sending and targets
+a maximum of 4 MiB to fit Vercel's default 4.5 MB body limit.
+
+### Moving existing guest photos
+
+Skip this if the gallery has no Firebase Storage uploads. Before disconnecting the old
+bucket or moving to Spark, migrate each existing photo using trusted admin access:
+
+1. Verify that the old document's `path` is the object's actual path under
+   `gallery/<ownerId>/` in your bucket. Download the image from that path.
+2. Upload it as a public image to the configured Cloudinary environment with public ID
+   `anniversary-gallery/<Firestore photo document ID>`. In Cloudinary's dynamic folder mode,
+   set the **public ID**, which is a separate field from the asset folder.
+3. Update the existing Firestore document with Cloudinary's returned `secureUrl` and
+   `publicId`. Keep its document ID, `ownerId`, dimensions, blur placeholder and `createdAt`.
+   Once the new image and delete permissions are verified, remove the old `url` and `path`
+   fields and retire the old Storage objects. Legacy records still render from their old URLs
+   while those URLs work. Guest deletion is available when each record has been migrated.
+
+For manual moderation, remove wishes through Firestore. For photos, destroy the matching
+Cloudinary asset with CDN invalidation, then remove its Firestore document. Public delivery
+and public Firestore reads are intentional. Anonymous accounts can be recreated, and the
+public gallery can use up delivery and read quotas. Monitor Firebase and Cloudinary usage if
+you keep the project on their free plans. Upload limits do not cap public reads or prevent
+spam in the wishes form.
 
 ## Make it yours
 
@@ -70,6 +129,7 @@ Everything personal lives in **`lib/site.ts`**:
 
 ```
 app/
+  api/gallery/          authenticated upload and delete routes, plus scheduled cleanup
   layout.tsx            fonts, metadata, pre-paint intro script, MotionProvider
   page.tsx              composes the sections
   globals.css           design tokens, textures, intro choreography
@@ -88,7 +148,7 @@ lib/
   firebase/             lazy-loaded SDK bootstrap, wishes & photos services
   hooks/                live Firestore queries, auth uid, viewport proximity, shared clock
   image/compress.ts     in-browser resize + WebP encode before upload
-firestore.rules, storage.rules, firebase.json
+firestore.rules, firebase.json
 ```
 
 ### The intro
@@ -113,7 +173,7 @@ camera zooms through it into the hero. Every element defines every phase in
 - Album images are statically imported, so they get automatic **blur placeholders**, AVIF/WebP
   and responsive `sizes`. The hero image is preloaded during the intro.
 - Guest uploads are **compressed in the browser** (max 2048px WebP, ~82%) with a
-  20px blur placeholder stored alongside, so uploads are fast and the gallery stays light.
+  server-generated 20px blur placeholder and responsive Cloudinary delivery.
 - Firestore uses a **persistent IndexedDB cache**: returning visitors see wishes instantly.
 - The wishes marquee is a pure CSS transform animation (compositor only) and pauses on
   hover/focus.
@@ -125,13 +185,14 @@ npm run dev     # development
 npm run build   # production build (also type-checks)
 npm run start   # serve the production build
 npm run lint    # ESLint
+npx tsc --noEmit # standalone type check
 ```
 
 ## Deploying
 
-Any Next.js host works (Vercel is simplest). Add the `NEXT_PUBLIC_FIREBASE_*` variables and
-`NEXT_PUBLIC_SITE_URL` (your final URL, used for share previews) in the host's environment
-settings. Firebase 13 declares Node ≥ 24.12; pick Node 24 on your host.
+Use a Node.js Next.js host, such as Vercel. Set the variables in `.env.example` in the host's
+environment and set `NEXT_PUBLIC_SITE_URL` to your deployed URL for share previews. Pick Node 24
+for Firebase 13 and schedule the cleanup job before opening the gallery to guests.
 
 ---
 

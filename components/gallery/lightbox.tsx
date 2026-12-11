@@ -2,6 +2,8 @@
 
 import { AnimatePresence, m } from "motion/react";
 import Image from "next/image";
+
+import { cloudinaryLoader } from "./cloudinary-loader";
 import { useRef, useState } from "react";
 
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from "@/components/ui/icons";
@@ -103,6 +105,8 @@ export function Lightbox({ items, index, onClose, onIndexChange }: LightboxProps
                 ) : (
                   <Image
                     src={item.src}
+                    loader={item.publicId ? cloudinaryLoader : undefined}
+                    unoptimized={!item.publicId}
                     alt={item.alt}
                     fill
                     placeholder={item.blurDataUrl ? "blur" : "empty"}

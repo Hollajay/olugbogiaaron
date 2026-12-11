@@ -2,6 +2,8 @@
 
 import { m } from "motion/react";
 import Image from "next/image";
+
+import { cloudinaryLoader } from "./cloudinary-loader";
 import { useState } from "react";
 
 import { CloseIcon, ExpandIcon, SpinnerIcon, TrashIcon } from "@/components/ui/icons";
@@ -59,6 +61,8 @@ export function GalleryTile({ item, index, canDelete, onOpen, onDelete }: Galler
         ) : (
           <Image
             src={item.src}
+            loader={item.publicId ? cloudinaryLoader : undefined}
+            unoptimized={!item.publicId}
             alt={item.alt}
             width={item.width}
             height={item.height}

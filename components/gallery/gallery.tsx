@@ -70,7 +70,7 @@ export function Gallery() {
         height: p.height,
         blurDataUrl: p.blurDataUrl,
         ownerId: p.ownerId,
-        path: p.path,
+        publicId: p.publicId,
         alt: "A moment shared by a guest",
       })),
     [guestPhotos],
@@ -220,7 +220,7 @@ export function Gallery() {
                   key={item.id}
                   item={item}
                   index={i}
-                  canDelete={item.kind === "guest" && uid !== null && item.ownerId === uid}
+                  canDelete={item.kind === "guest" && item.publicId !== null && uid !== null && item.ownerId === uid}
                   onOpen={setLightboxIndex}
                   onDelete={handleDelete}
                 />

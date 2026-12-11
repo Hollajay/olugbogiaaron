@@ -30,27 +30,14 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // ── Guest photos ──────────────────────────────────────────────────────
-    // The uploader (identified by their anonymous uid) is the only one who can
-    // delete a photo they added.
+    // Photo writes and private gallery state are reserved for the server.
     match /photos/{photoId} {
       allow read: if true;
+      allow write: if false;
+    }
 
-      allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['url', 'path', 'width', 'height', 'blurDataUrl', 'ownerId', 'createdAt'])
-        && request.resource.data.keys().hasAll(['url', 'path', 'width', 'height', 'blurDataUrl', 'ownerId', 'createdAt'])
-        && request.resource.data.ownerId == request.auth.uid
-        && request.resource.data.createdAt == request.time
-        && isString(request.resource.data.url, 1, 2048)
-        && request.resource.data.url.matches('https://firebasestorage[.]googleapis[.]com/.*')
-        && isString(request.resource.data.path, 1, 300)
-        && request.resource.data.path.matches('gallery/' + request.auth.uid + '/[^/]+')
-        && request.resource.data.width is int && request.resource.data.width > 0 && request.resource.data.width <= 4096
-        && request.resource.data.height is int && request.resource.data.height > 0 && request.resource.data.height <= 4096
-        && isString(request.resource.data.blurDataUrl, 0, 4000);
-
-      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
-      allow update: if false;
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

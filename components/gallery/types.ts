@@ -22,7 +22,7 @@ export interface GuestItem extends BaseItem {
   height: number;
   blurDataUrl: string;
   ownerId: string;
-  path: string;
+  publicId: string | null;
 }
 
 export type GalleryItem = AlbumItem | GuestItem;
