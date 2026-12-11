@@ -14,10 +14,16 @@ function adminApp() {
   const existing = getApps().find((app) => app.name === "gallery");
   if (existing) return existing;
 
-  const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
-  const clientEmail = process.env.FIREBASE_ADMIN_CLIENT_EMAIL;
-  const privateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY?.replace(/\\n/g, "\n");
+  const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID?.trim();
+  const clientEmail = process.env.FIREBASE_ADMIN_CLIENT_EMAIL?.trim();
+  const privateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY?.trim()
+    .replace(/^"([\s\S]*)"$/, "$1").replace(/\\r\\n|\\n/g, "\n");
   if (!projectId || !clientEmail || !privateKey) {
+    console.error("[gallery] Missing Firebase Admin settings", {
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: !projectId,
+      FIREBASE_ADMIN_CLIENT_EMAIL: !clientEmail,
+      FIREBASE_ADMIN_PRIVATE_KEY: !privateKey,
+    });
     throw new GalleryError(503, "gallery-unavailable");
   }
 
@@ -50,11 +56,17 @@ export async function guestUid(request: Request) {
   return decoded.uid;
 }
 
-export function galleryErrorResponse(error: unknown) {
+export function galleryErrorResponse(error: unknown, stage = "gallery operation") {
   if (error instanceof GalleryError) {
     return Response.json({ code: error.code }, { status: error.status });
   }
   // Provider errors can contain credentials or request details.
-  console.error("[gallery] Server operation failed");
+  const code = (error as { code?: unknown } | null)?.code;
+  const providerCode = typeof code === "number" && Number.isInteger(code)
+    ? code
+    : typeof code === "string" && /^(?:auth\/|app\/)[a-z-]{1,50}$/.test(code)
+      ? code
+      : undefined;
+  console.error("[gallery] Server operation failed", { stage, providerCode });
   return Response.json({ code: "gallery-unavailable" }, { status: 503 });
 }

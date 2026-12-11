@@ -7,10 +7,16 @@ export function publicIdForPhoto(id: string) {
 }
 
 export function cloudinaryConfig() {
-  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
-  const apiKey = process.env.CLOUDINARY_API_KEY;
-  const apiSecret = process.env.CLOUDINARY_API_SECRET;
-  if (!cloudName || !/^[\w-]+$/.test(cloudName) || !apiKey || !apiSecret) {
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim();
+  const apiKey = process.env.CLOUDINARY_API_KEY?.trim();
+  const apiSecret = process.env.CLOUDINARY_API_SECRET?.trim();
+  const validCloudName = cloudName && /^[\w-]+$/.test(cloudName);
+  if (!cloudName || !validCloudName || !apiKey || !apiSecret) {
+    console.error("[gallery] Missing or invalid Cloudinary settings", {
+      CLOUDINARY_CLOUD_NAME: !validCloudName,
+      CLOUDINARY_API_KEY: !apiKey,
+      CLOUDINARY_API_SECRET: !apiSecret,
+    });
     throw new GalleryError(503, "gallery-unavailable");
   }
   return { cloudName, apiKey, apiSecret };
