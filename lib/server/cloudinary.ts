@@ -45,7 +45,18 @@ async function signedRequest(
     redirect: "error",
   });
   if (!response.ok) {
-    console.error(`[gallery] Cloudinary ${action} failed (${response.status})`);
+    let reason: string | undefined;
+    if (response.status === 401) {
+      const result = await response.json().catch(() => null);
+      const message = result?.error?.message;
+      reason = "check the Cloudinary cloud name, API key and API secret";
+      if (typeof message === "string") {
+        if (/(?:invalid|unknown) cloud/i.test(message)) reason = "check CLOUDINARY_CLOUD_NAME";
+        else if (/(?:invalid|unknown) api key/i.test(message)) reason = "check CLOUDINARY_API_KEY";
+        else if (/invalid signature/i.test(message)) reason = "check the API secret and request signature";
+      }
+    }
+    console.error(`[gallery] Cloudinary ${action} failed (${response.status})`, { reason });
     throw new GalleryError(502, "cloudinary-unavailable");
   }
   return response.json();
