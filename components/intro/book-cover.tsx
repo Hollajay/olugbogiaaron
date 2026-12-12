@@ -3,7 +3,7 @@ import { m } from "motion/react";
 import { CoralBeads } from "@/components/ui/coral-beads";
 import { Sprig } from "@/components/ui/sprig";
 import { WaxSeal } from "@/components/ui/wax-seal";
-import { dates, monogram, site } from "@/lib/site";
+import { dates, formalName, monogram } from "@/lib/site";
 
 import { sealLeftV, sealRightV } from "./intro-variants";
 
@@ -48,9 +48,9 @@ export function CoverFront() {
       </div>
 
       <div className="absolute inset-x-0 bottom-[9%] text-center">
-        <p className="font-script text-[7.5cqw] leading-none text-gold-200">Mr. &amp; Mrs.</p>
-        <p className="mt-[1.6cqw] font-caps text-[7cqw] leading-none tracking-[0.14em] text-foil uppercase">
-          {site.surname}
+        <p className="font-script text-[7.5cqw] leading-none text-gold-200">Mr &amp; Mrs</p>
+        <p className="mt-[1.6cqw] font-caps text-[5.5cqw] leading-none tracking-[0.08em] text-foil uppercase">
+          {formalName}
         </p>
         <p className="mt-[2.6cqw] font-caps text-[2.6cqw] tracking-[0.42em] text-gold-200/80">
           {dates.weddingDots}

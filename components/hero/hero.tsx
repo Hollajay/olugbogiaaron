@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
 import { RotatingBadge } from "@/components/ui/rotating-badge";
 import { Sprig } from "@/components/ui/sprig";
 import { featured } from "@/lib/photos";
-import { coupleNames, dates, monogram, site } from "@/lib/site";
+import { coupleNames, dates, formalName, monogram, site } from "@/lib/site";
 
 import { Countdown } from "./countdown";
 
@@ -89,14 +89,14 @@ export function Hero() {
             className="hero-rise mt-5 font-script text-[clamp(2.4rem,9vw,3.75rem)] leading-none text-gold-200 lg:text-coral-600"
             style={delay(300)}
           >
-            Mr. &amp; Mrs.
+            Mr &amp; Mrs
           </p>
           <h1
             id="hero-title"
-            className="hero-rise font-display text-[clamp(3.25rem,14vw,6.5rem)] leading-[0.95] font-medium tracking-[0.02em] uppercase"
+            className="hero-rise font-display text-[clamp(1.5rem,8.5vw,5rem)] leading-[0.95] font-medium tracking-[0.02em] uppercase"
             style={delay(420)}
           >
-            {site.surname}
+            {formalName}
           </h1>
 
           {site.wife && (

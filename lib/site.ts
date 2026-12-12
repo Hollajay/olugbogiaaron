@@ -8,7 +8,7 @@ const TIME_ZONE = "Africa/Lagos";
 export const site = {
   husband: "Aaron",
   /**
-   * The bride's first name. Leave empty to use "Mr. & Mrs. Olugbogi" everywhere;
+   * The bride's first name. Leave empty to use "Mr & Mrs Olugbogi Aaron" everywhere;
    * fill it in to show "Aaron & <name>" on the invitation, hero and footer.
    */
   wife: "",
@@ -21,7 +21,8 @@ export const site = {
   courtesy: "Hincas Dev",
 } as const;
 
-export const coupleTitle = `Mr. & Mrs. ${site.surname}`;
+export const formalName = `${site.surname} ${site.husband}`;
+export const coupleTitle = `Mr & Mrs ${formalName}`;
 
 export const coupleNames = site.wife
   ? `${site.husband} & ${site.wife}`

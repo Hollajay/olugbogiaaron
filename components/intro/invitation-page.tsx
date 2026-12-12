@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { Ornament, VerticalRule } from "@/components/ui/ornament";
 import { Sprig } from "@/components/ui/sprig";
-import { dates, site } from "@/lib/site";
+import { dates, formalName, site } from "@/lib/site";
 
 import { pageItemV } from "./intro-variants";
 
@@ -54,9 +54,9 @@ export function InvitationPage({ onContinue }: { onContinue: () => void }) {
             </>
           ) : (
             <>
-              <p className="font-script text-[9cqw] leading-none text-coral-600">Mr. &amp; Mrs.</p>
-              <p className="mt-[1.5cqw] font-display text-[11.5cqw] leading-none font-medium tracking-wider uppercase">
-                {site.surname}
+              <p className="font-script text-[9cqw] leading-none text-coral-600">Mr &amp; Mrs</p>
+              <p className="mt-[1.5cqw] font-display text-[7cqw] leading-none font-medium tracking-wider uppercase">
+                {formalName}
               </p>
             </>
           )}
