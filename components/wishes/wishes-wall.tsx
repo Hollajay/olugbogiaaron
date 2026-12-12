@@ -16,7 +16,7 @@ const startWishes: LiveQueryStarter<Wish> = (onData, onError) =>
   import("@/lib/firebase/wishes").then((api) => api.subscribeToWishes(onData, onError));
 
 /** Below this many wishes, one row reads better than two. */
-const TWO_ROW_THRESHOLD = 6;
+const TWO_ROW_THRESHOLD = 10;
 
 export function WishesWall() {
   const ref = useRef<HTMLDivElement>(null);
