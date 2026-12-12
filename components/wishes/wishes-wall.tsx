@@ -48,7 +48,7 @@ export function WishesWall() {
       )}
 
       {status === "ready" && wishes.length === 0 && (
-        <EmptyState title="The wall is waiting" body="No wishes yet — be the very first to write one." />
+        <EmptyState title="The wall is waiting" body="Be the first to leave a wish." />
       )}
       {status === "error" && (
         <EmptyState title="Couldn’t load wishes" body="Please refresh the page in a moment." />

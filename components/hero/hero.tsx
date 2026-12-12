@@ -109,8 +109,8 @@ export function Hero() {
             className="hero-rise mt-6 max-w-md text-lg leading-relaxed text-pretty text-ivory-100/90 lg:text-xl lg:text-wine-700/90"
             style={delay(600)}
           >
-            One year ago, on {dates.weddingLong}, two families became one. Thank you for
-            being part of our story — come relive the day with us.
+            We got married on {dates.weddingLong}. A year later, we’re looking back at the day
+            and the people who made it special. Thanks for celebrating with us.
           </p>
 
           <div className="hero-rise mt-8" style={delay(760)}>

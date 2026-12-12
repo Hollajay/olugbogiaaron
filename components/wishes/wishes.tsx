@@ -27,7 +27,7 @@ export function Wishes() {
                   Words that <span className="italic text-coral-300">warm</span> our home
                 </>
               }
-              description="Your prayers, blessings and kind words carried us through our first year. Leave one for the next — we read every single one."
+              description="Thank you for your prayers and kind words this past year. If you’d like to leave us a message, we’d love to read it."
               className="lg:mx-0 lg:text-left lg:[&_svg]:mx-0"
             />
             <Reveal delay={0.2} className="relative mx-auto mt-10 hidden w-fit lg:mx-0 lg:block">

@@ -28,7 +28,7 @@ function messageFor(error: unknown) {
   if (code === "invalid-image") return "This photo could not be read. Try a different JPEG or WebP.";
   if (code === "image-too-large") return "That photo is too large after compression. Try a smaller one.";
   if (code.includes("network") || code.includes("retry-limit")) {
-    return "Network issue — check your connection and retry.";
+    return "Check your connection and try uploading again.";
   }
   return "Something went wrong. Please try again.";
 }

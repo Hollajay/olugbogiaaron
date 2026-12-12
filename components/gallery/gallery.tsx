@@ -131,7 +131,7 @@ export function Gallery() {
               Moments we <span className="italic text-coral-600">treasure</span>
             </>
           }
-          description="Were you there? Add your photos from the traditional or the white wedding — every angle of the day is a gift to us."
+          description="If you took photos at either ceremony, we’d love to see them. You can add them here."
         />
 
         {/* Toolbar */}

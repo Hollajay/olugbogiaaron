@@ -137,7 +137,7 @@ export function IntroBook() {
       ref={rootRef}
       role="dialog"
       aria-modal="true"
-      aria-label={`${coupleNames} — anniversary invitation`}
+      aria-label={`Anniversary invitation for ${coupleNames}`}
       tabIndex={-1}
       onKeyDown={onKeyDown}
       initial="hidden"

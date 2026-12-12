@@ -30,7 +30,7 @@ const pinyon = Pinyon_Script({
 });
 
 const title = `${coupleNames} · One Year of Forever`;
-const description = `Celebrating the first wedding anniversary of ${coupleNames} — married ${dates.weddingLong}. Share a wish and add your photos from the day.`;
+const description = `Celebrate the first wedding anniversary of ${coupleNames}, who married on ${dates.weddingLong}. Leave a wish or share a photo from the wedding.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),

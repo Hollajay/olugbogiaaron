@@ -38,7 +38,7 @@ export function Navbar() {
         aria-label="Primary"
         className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8 lg:h-20 lg:px-12"
       >
-        <a href="#home" className="group flex items-center gap-3" aria-label={`${site.surname} — back to top`}>
+        <a href="#home" className="group flex items-center gap-3" aria-label={`Back to top of the ${site.surname} site`}>
           <span
             className={cn(
               "grid size-9 place-items-center rounded-full border font-script text-xl transition-colors",

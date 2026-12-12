@@ -73,14 +73,14 @@ export function WishForm() {
 
     if (!isFirebaseConfigured) {
       setStatus("error");
-      setError("Wishes aren't connected yet — please check back soon.");
+      setError("You can leave a wish once the form is ready. Please check back soon.");
       return;
     }
 
     const lastSent = Number(readStorage(LAST_SENT_KEY)) || 0;
     if (Date.now() - lastSent < COOLDOWN_MS) {
       setStatus("error");
-      setError("You just sent a wish — give it a few seconds before sending another.");
+      setError("You just sent a wish. Please wait a few seconds before sending another.");
       return;
     }
 

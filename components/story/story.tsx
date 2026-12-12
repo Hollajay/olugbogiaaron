@@ -30,7 +30,7 @@ export function Story() {
               <span className="italic text-coral-600">one</span> forever
             </>
           }
-          description="We said yes in wine lace and coral beads, surrounded by family — and again in a beaded gown and a navy suit on a staircase of gold. One year later, our hearts are still full."
+          description="We celebrated our traditional wedding in wine lace and coral beads, surrounded by family. For the white wedding, we traded those outfits for a lace gown and a navy suit. A year later, we still love looking back at both days."
         />
 
         <div className="mt-20 grid gap-16 md:grid-cols-2 md:gap-10 lg:gap-16">
@@ -39,7 +39,7 @@ export function Story() {
             alt="The couple in traditional attire with coral beads"
             numeral="I"
             title="The Traditional"
-            caption="Wine lace and rose-gold sequins, strands of coral beads, and a hand fan that said it all — Iyawo Aaron."
+            caption="Wine lace and rose-gold sequins, strands of coral beads, and a hand fan that said it all."
             tags={["Coral beads", "Gele & lace", "Family"]}
             badge={
               <RotatingBadge
@@ -54,7 +54,7 @@ export function Story() {
             alt="The bride and groom gazing at each other by the gold railing"
             numeral="II"
             title="The White Wedding"
-            caption="A navy double-breasted suit, a beaded lace gown and veil, and a gaze that needed no words."
+            caption="A quiet moment together by the gold railing."
             tags={["Lace & veil", "Gold rails", "I do"]}
             className="md:mt-28"
           />
@@ -62,8 +62,8 @@ export function Story() {
 
         <Reveal className="mx-auto mt-28 max-w-3xl text-center">
           <p className="font-display text-[clamp(1.6rem,3.6vw,2.4rem)] leading-snug text-wine-900 italic text-balance">
-            “A year of learning each other, laughing louder, and choosing one another every
-            single day. Thank you for walking it with us.”
+            “We’ve learned a lot about each other this year and laughed a lot along the way.
+            Thank you for celebrating with us.”
           </p>
           <p className="mt-6 font-script text-4xl text-coral-600">{coupleTitle}</p>
         </Reveal>
