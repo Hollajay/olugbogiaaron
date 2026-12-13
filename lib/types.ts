@@ -24,6 +24,16 @@ export interface GuestPhoto {
   createdAt: number;
 }
 
+export interface FamilyVideo {
+  id: string;
+  url: string;
+  publicId: string | null;
+  ownerId: string;
+  name: string;
+  ceremony: "white";
+  createdAt: number;
+}
+
 export type LiveStatus = "disabled" | "loading" | "ready" | "error";
 
 export const WISH_LIMITS = {

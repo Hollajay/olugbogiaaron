@@ -15,7 +15,8 @@ import type { GuestPhoto } from "@/lib/types";
 
 import { GalleryTile } from "./gallery-tile";
 import { Lightbox } from "./lightbox";
-import { FILTERS, type AlbumItem, type GalleryFilter, type GalleryItem, type GuestItem } from "./types";
+import { FILTERS, type AlbumItem, type GalleryFilter, type GalleryItem, type GuestItem, type VideoItem } from "./types";
+import { VideoGalleryTile } from "./video-gallery-tile";
 import { UploadTray } from "./upload-tray";
 import { useUploader } from "./use-uploader";
 
@@ -23,6 +24,9 @@ const PAGE_SIZE = 12;
 
 const startPhotos: LiveQueryStarter<GuestPhoto> = (onData, onError) =>
   import("@/lib/firebase/photos").then((api) => api.subscribeToPhotos(onData, onError));
+
+const startVideos: LiveQueryStarter<import("@/lib/types").FamilyVideo> = (onData, onError) =>
+  import("@/lib/firebase/videos").then((api) => api.subscribeToFamilyVideos(onData, onError));
 
 const albumItems: AlbumItem[] = album.map((p) => ({
   kind: "album",
@@ -39,6 +43,7 @@ export function Gallery() {
 
   const near = useNearViewport(sectionRef);
   const { status, data: guestPhotos } = useLiveQuery(startPhotos, near);
+  const { data: familyVideos } = useLiveQuery(startVideos, near);
   const uid = useUid(near);
 
   const [filter, setFilter] = useState<GalleryFilter>("all");
@@ -76,22 +81,34 @@ export function Gallery() {
     [guestPhotos],
   );
 
+  const videoItems = useMemo<VideoItem[]>(
+    () => familyVideos.map((video) => ({
+      kind: "video",
+      id: `video-${video.id}`,
+      video,
+      ceremony: "white",
+      alt: video.name,
+    })),
+    [familyVideos],
+  );
+
   const filtered = useMemo<GalleryItem[]>(() => {
     switch (filter) {
       case "guests":
         return guestItems;
-      case "traditional":
       case "white":
+        return [...albumItems.filter((p) => p.ceremony === filter), ...videoItems];
+      case "traditional":
         return albumItems.filter((p) => p.ceremony === filter);
       default:
-        return [...albumItems, ...guestItems];
+        return [...albumItems, ...guestItems, ...videoItems];
     }
-  }, [filter, guestItems]);
+  }, [filter, guestItems, videoItems]);
 
   const counts: Record<GalleryFilter, number> = {
-    all: albumItems.length + guestItems.length,
+    all: albumItems.length + guestItems.length + videoItems.length,
     traditional: albumItems.filter((p) => p.ceremony === "traditional").length,
-    white: albumItems.filter((p) => p.ceremony === "white").length,
+    white: albumItems.filter((p) => p.ceremony === "white").length + videoItems.length,
     guests: guestItems.length,
   };
 
@@ -216,14 +233,16 @@ export function Gallery() {
           <div className="columns-2 gap-3 sm:gap-4 md:columns-3 xl:columns-4">
             <AnimatePresence initial={false}>
               {shown.map((item, i) => (
-                <GalleryTile
-                  key={item.id}
-                  item={item}
-                  index={i}
-                  canDelete={item.kind === "guest" && item.publicId !== null && uid !== null && item.ownerId === uid}
-                  onOpen={setLightboxIndex}
-                  onDelete={handleDelete}
-                />
+                item.kind === "video" ? <VideoGalleryTile key={item.id} item={item} /> : (
+                  <GalleryTile
+                    key={item.id}
+                    item={item}
+                    index={i}
+                    canDelete={item.kind === "guest" && item.publicId !== null && uid !== null && item.ownerId === uid}
+                    onOpen={setLightboxIndex}
+                    onDelete={handleDelete}
+                  />
+                )
               ))}
             </AnimatePresence>
           </div>

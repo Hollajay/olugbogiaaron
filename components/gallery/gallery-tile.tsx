@@ -9,16 +9,16 @@ import { useState } from "react";
 import { CloseIcon, ExpandIcon, SpinnerIcon, TrashIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 
-import type { GalleryItem } from "./types";
+import type { AlbumItem, GuestItem } from "./types";
 
 const SIZES = "(min-width: 1280px) 24vw, (min-width: 768px) 31vw, 47vw";
 
 interface GalleryTileProps {
-  item: GalleryItem;
+  item: AlbumItem | GuestItem;
   index: number;
   canDelete: boolean;
   onOpen: (index: number) => void;
-  onDelete: (item: GalleryItem) => Promise<void>;
+  onDelete: (item: GuestItem) => Promise<void>;
 }
 
 export function GalleryTile({ item, index, canDelete, onOpen, onDelete }: GalleryTileProps) {
@@ -26,6 +26,7 @@ export function GalleryTile({ item, index, canDelete, onOpen, onDelete }: Galler
   const [deleting, setDeleting] = useState(false);
 
   const handleDelete = async () => {
+    if (item.kind !== "guest") return;
     setDeleting(true);
     try {
       await onDelete(item);

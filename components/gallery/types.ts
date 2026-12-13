@@ -1,6 +1,7 @@
 import type { StaticImageData } from "next/image";
 
 import type { Ceremony } from "@/lib/photos";
+import type { FamilyVideo } from "@/lib/types";
 
 export type GalleryFilter = "all" | Ceremony | "guests";
 
@@ -25,7 +26,13 @@ export interface GuestItem extends BaseItem {
   publicId: string | null;
 }
 
-export type GalleryItem = AlbumItem | GuestItem;
+export interface VideoItem extends BaseItem {
+  kind: "video";
+  video: FamilyVideo;
+  ceremony: "white";
+}
+
+export type GalleryItem = AlbumItem | GuestItem | VideoItem;
 
 export const FILTERS: ReadonlyArray<{ value: GalleryFilter; label: string; short: string }> = [
   { value: "all", label: "All", short: "All" },

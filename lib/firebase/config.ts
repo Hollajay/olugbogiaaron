@@ -22,6 +22,7 @@ export const isFirebaseConfigured = Boolean(
 export const COLLECTIONS = {
   wishes: "wishes",
   photos: "photos",
+  videos: "videos",
 } as const;
 
 /** Max documents streamed to the client per collection. */

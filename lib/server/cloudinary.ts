@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 
 import { GalleryError } from "./gallery-auth";
 
@@ -26,6 +26,7 @@ async function signedRequest(
   action: "upload" | "destroy",
   fields: Record<string, string>,
   file?: Blob,
+  resourceType: "image" | "video" = "image",
 ) {
   const { cloudName, apiKey, apiSecret } = cloudinaryConfig();
   const params: Record<string, string> = { ...fields, timestamp: String(Math.floor(Date.now() / 1000)) };
@@ -36,12 +37,12 @@ async function signedRequest(
   for (const [key, value] of Object.entries(params)) body.set(key, value);
   body.set("api_key", apiKey);
   body.set("signature", signature);
-  if (file) body.set("file", file, file.type === "image/jpeg" ? "photo.jpg" : "photo.webp");
+  if (file) body.set("file", file, file.type.startsWith("video/") ? "family-video" : file.type === "image/jpeg" ? "photo.jpg" : "photo.webp");
 
-  const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/${action}`, {
+  const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/${action}`, {
     method: "POST",
     body,
-    signal: AbortSignal.timeout(15_000),
+    signal: AbortSignal.timeout(resourceType === "video" ? 900_000 : 15_000),
     redirect: "error",
   });
   if (!response.ok) {
@@ -78,4 +79,63 @@ export async function destroyImage(publicId: string) {
   if (result !== "ok" && result !== "not found") {
     throw new GalleryError(502, "cloudinary-unavailable");
   }
+}
+
+export function publicIdForVideo(id: string) {
+  return `anniversary-family-videos/${id}`;
+}
+
+export async function uploadVideo(publicId: string, file: Blob) {
+  const result = file.size > 100 * 1024 * 1024
+    ? await uploadVideoInChunks(publicId, file)
+    : await signedRequest("upload", { public_id: publicId, overwrite: "false" }, file, "video");
+  const { cloudName } = cloudinaryConfig();
+  const { secure_url: secureUrl, public_id: uploadedId, version, format } = result;
+  if (uploadedId !== publicId || !Number.isSafeInteger(version) || !["mp4", "webm", "mov"].includes(format)
+    || typeof secureUrl !== "string" || !secureUrl.startsWith(`https://res.cloudinary.com/${cloudName}/video/upload/`)) {
+    throw new GalleryError(502, "gallery-unavailable");
+  }
+  return secureUrl as string;
+}
+
+/** Cloudinary requires chunked uploads for videos larger than 100 MB. */
+async function uploadVideoInChunks(publicId: string, file: Blob) {
+  const { cloudName, apiKey, apiSecret } = cloudinaryConfig();
+  const chunkSize = 20 * 1024 * 1024;
+  const uploadId = randomUUID();
+  let result: Record<string, unknown> | null = null;
+
+  for (let start = 0; start < file.size; start += chunkSize) {
+    const end = Math.min(start + chunkSize, file.size) - 1;
+    const params = {
+      public_id: publicId,
+      overwrite: "false",
+      timestamp: String(Math.floor(Date.now() / 1000)),
+    };
+    const payload = Object.keys(params).sort().map((key) => `${key}=${params[key as keyof typeof params]}`).join("&");
+    const body = new FormData();
+    body.set("api_key", apiKey);
+    body.set("signature", createHash("sha256").update(payload + apiSecret).digest("hex"));
+    body.set("public_id", publicId);
+    body.set("overwrite", "false");
+    body.set("timestamp", params.timestamp);
+    body.set("file", file.slice(start, end + 1), "family-video");
+
+    const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/video/upload`, {
+      method: "POST",
+      headers: {
+        "X-Unique-Upload-Id": uploadId,
+        "Content-Range": `bytes ${start}-${end}/${file.size}`,
+      },
+      body,
+      signal: AbortSignal.timeout(300_000),
+      redirect: "error",
+    });
+    if (!response.ok) throw new GalleryError(502, "cloudinary-unavailable");
+    const chunkResult = await response.json() as Record<string, unknown>;
+    if (end === file.size - 1) result = chunkResult;
+  }
+
+  if (!result) throw new GalleryError(502, "cloudinary-unavailable");
+  return result;
 }

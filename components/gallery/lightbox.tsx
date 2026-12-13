@@ -20,6 +20,10 @@ interface LightboxProps {
 
 const SWIPE_THRESHOLD = 50;
 
+function playbackUrl(url: string) {
+  return url.replace("/video/upload/", "/video/upload/f_mp4,vc_h264,ac_aac,q_auto/");
+}
+
 export function Lightbox({ items, index, onClose, onIndexChange }: LightboxProps) {
   const [direction, setDirection] = useState(0);
   const pointerStart = useRef<number | null>(null);
@@ -92,7 +96,17 @@ export function Lightbox({ items, index, onClose, onIndexChange }: LightboxProps
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                 className="absolute inset-x-3 inset-y-0 sm:inset-x-24"
               >
-                {item.kind === "album" ? (
+                {item.kind === "video" ? (
+                  <video
+                    className="h-full w-full object-contain"
+                    src={playbackUrl(item.video.url)}
+                    controls
+                    autoPlay
+                    playsInline
+                    preload="metadata"
+                    aria-label={item.alt}
+                  />
+                ) : item.kind === "album" ? (
                   <Image
                     src={item.src}
                     alt={item.alt}
